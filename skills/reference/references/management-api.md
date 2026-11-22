@@ -230,6 +230,7 @@ Response 200: A page of requests
 | `items[].endUser.roles` | array of string | yes |  |  |
 | `items[].endUser.rolesVerified` | boolean or null | yes |  |  |
 | `items[].pageUrl` | string or null | yes |  |  |
+| `items[].signed` | boolean or null | yes |  |  |
 | `nextCursor` | string or null | yes |  |  |
 | `closedNotShown` | integer or null | yes |  | at least 0 |
 
@@ -286,6 +287,7 @@ Response 200: The request
 | `endUser.pendingIdentity.name` | string | no |  | at least 1 character; at most 200 characters |
 | `endUser.pendingIdentity.attemptedAt` | string (date-time) | yes |  |  |
 | `pageUrl` | string or null | yes |  |  |
+| `signed` | boolean or null | yes |  |  |
 | `message` | string | yes |  |  |
 | `pageTitle` | string or null | yes |  |  |
 | `errorDigest` | string or null | yes |  |  |

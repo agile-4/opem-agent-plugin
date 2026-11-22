@@ -4,7 +4,7 @@ Every project has one switch for identity verification, on every plan: "Require 
 
 | Switch | An identity without a signature | An identity with a signature |
 |---|---|---|
-| Off (the default for a new project) | Accepted. The person is marked unverified in the inbox and cannot change the email or name Opem has stored for them. Their roles count only with "Trust unsigned roles" on (below). | Checked: a right one makes the person verified; a wrong one is refused with `identity_signature_invalid`. |
+| Off (the default for a new project) | Accepted. The person is marked unverified in the inbox and cannot change the email or name Opem has stored for them. The widget shows them only the requests sent from the same browser, and every reply also goes by email. Their roles count only with "Trust unsigned roles" on (below). | Checked: a right one makes the person verified, with all their requests in the widget on every device; a wrong one is refused with `identity_signature_invalid`. |
 | On | Refused with `identity_signature_required`. | Checked, as with the switch off. |
 
 Changing plan never changes the switch: a project that moves from Free to a paid plan, or back, keeps its setting.

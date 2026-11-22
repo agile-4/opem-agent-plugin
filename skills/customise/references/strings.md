@@ -2,7 +2,7 @@
 
 # Widget strings
 
-The 119 strings the widget shows, in British English. A project overrides them on the dashboard's Widget page, Strings tab (plans with custom strings: Basic, Professional and Enterprise). Code may pass `init({ strings })` too; the project's overrides win over it, and both apply only with that entitlement.
+The 121 strings the widget shows, in British English. A project overrides them on the dashboard's Widget page, Strings tab (plans with custom strings: Basic, Professional and Enterprise). Code may pass `init({ strings })` too; the project's overrides win over it, and both apply only with that entitlement.
 
 In the widget's seven other languages, Opem's own wording of every key comes from `/config` (`catalogue`), on every plan, and the host's and the project's strings are laid over it, so strings passed to `init` show whatever the language: pass them in the language the widget asks for (`locale`).
 
@@ -94,6 +94,7 @@ In the widget's seven other languages, Opem's own wording of every key comes fro
 | `request.sent` | Request sent. | The heading after a request is sent |
 | `request.sentReference` | Your reference is {reference}. | The request's reference, after it is sent |
 | `request.sentByEmail` | We will reply by email to {email} and here. | After sending, when the team will also reply by email |
+| `request.sentByEmailKnown` | We will reply by email and here. | After sending, when the team will also reply by email to an address the widget is not shown |
 | `request.sentHere` | We will reply here. | After sending, when the team will reply in the widget only |
 | `request.replyTime` | We usually reply within a day. | After sending, how soon the team usually replies, in the project's own words |
 | `request.view` | View request | The button that opens the request just sent |
@@ -103,6 +104,7 @@ In the widget's seven other languages, Opem's own wording of every key comes fro
 | `requests.failed` | Your requests could not be loaded. | When the person's requests could not be loaded |
 | `requests.retry` | Try again | The button after the requests or a request failed to load |
 | `requests.more` | Show more | The button that loads more requests |
+| `requests.otherBrowsers` | Requests sent from another browser are not shown here. Replies reach you by email. | Under the request list while the identity passed to identify() is not signed |
 | `requests.closed` | Closed ({count}) | The heading over the closed requests, with their count |
 | `requests.status.sent` | Sent | The status of a request the team has not answered |
 | `requests.status.replied` | Replied | The status of a request the team has answered |
