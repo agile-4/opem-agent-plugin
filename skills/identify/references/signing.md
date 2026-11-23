@@ -23,6 +23,35 @@ const signature = signIdentity(
 );
 ```
 
+## Node.js, with `node:crypto`
+
+A server that only signs needs no package: the same HMAC-SHA256 over the canonical string with Node.js's own `node:crypto`, the secret read from `OPEM_VERIFICATION_SECRET`.
+
+```ts file=identity/sign.ts
+import { createHmac } from "node:crypto";
+
+// Sign on your server; signedAt is Math.floor(Date.now() / 1000),
+// passed to Opem.identify() as signedAt.
+export function opemSignature(
+  id: string,
+  email: string | null,
+  roles: string[],
+  signedAt: number,
+): string {
+  let message = `${id}\n${(email ?? "").toLowerCase()}`;
+  if (roles.length > 0) {
+    message += `\n${[...roles].sort().join(",")}\n${signedAt}`;
+  }
+  const secret = process.env.OPEM_VERIFICATION_SECRET; // vs_…
+  if (!secret) {
+    throw new Error("OPEM_VERIFICATION_SECRET is not set");
+  }
+  return createHmac("sha256", secret)
+    .update(message)
+    .digest("hex");
+}
+```
+
 ## The browser, after sign-in
 
 Fetch the signed identity from your server and pass it to the widget.

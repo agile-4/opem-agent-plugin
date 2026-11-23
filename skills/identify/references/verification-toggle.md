@@ -9,7 +9,7 @@ Every project has one switch for identity verification, on every plan: "Require 
 
 Changing plan never changes the switch: a project that moves from Free to a paid plan, or back, keeps its setting.
 
-Turn it on only after every signed-in page sends a signature; until then, people whose pages do not sign fall back to anonymous visitors, or lose the request tabs where anonymous visitors are off.
+Turn it on only once every deployment of the site has the verification secret and signs. The secret is an environment variable per environment (local, preview or QA, production): a build without `OPEM_VERIFICATION_SECRET` identifies everyone unsigned, which the switch refuses with `identity_signature_required`. People on that deployment fall back to anonymous visitors, or lose the request tabs where anonymous visitors are off, and with anonymous Ask off nobody there can ask. So set the variable in each environment first, deploy each one, then switch.
 
 Anonymous visitors (no `identify()` at all) are a separate project setting, "Anonymous visitors", on the Widget page's Features tab. A project may refuse anonymous visitors, in which case a page that never calls `identify()` gets `identity_required`.
 

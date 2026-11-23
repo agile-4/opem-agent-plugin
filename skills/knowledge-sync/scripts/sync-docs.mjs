@@ -9,6 +9,13 @@
 // Run it from the repository root; each document's path in Opem is its path from there, so a
 // document synced from the editor and by the script are the same document. DOCS_DIR (default
 // "docs") is the directory to send, relative to the repository root.
+//
+// It prints a line for each document created or updated, then every parse issue of every document
+// sent, unchanged ones included, as `<path>:<line> <level> <message>`: warnings on stdout, errors
+// (level error or critical) on stderr. An access-unlisted-role warning means a tag names a role
+// that is not on the project's list of roles (the Knowledge page's Roles tab). The summary line
+// counts the warnings and errors, and the script exits 1 when any issue is an error, so CI fails
+// on a broken tag; warnings alone exit 0.
 import { readdir, readFile, realpath } from "node:fs/promises";
 import { isAbsolute, posix, sep } from "node:path";
 
@@ -86,7 +93,27 @@ for (const result of results) {
     console.log(`${result.status} ${result.path}${result.title ? `: "${result.title}"` : ""}`);
   }
 }
+
+// Every parse issue, unchanged documents included (a pruned one has none): warnings on stdout,
+// errors and critical issues on stderr.
+let warnings = 0;
+let errors = 0;
+for (const result of results) {
+  for (const issue of result.issues ?? []) {
+    const line = `${result.path}${issue.line === null ? "" : `:${issue.line}`} ${issue.level} ${issue.message}`;
+    if (issue.level === "warning") {
+      warnings += 1;
+      console.log(line);
+    } else {
+      errors += 1;
+      console.error(line);
+    }
+  }
+}
+
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const inSync = results.length - counts.pruned;
 console.log(
-  `${inSync} documents in sync: ${counts.created} created, ${counts.updated} updated, ${counts.unchanged} unchanged${prune ? `, ${counts.pruned} pruned` : ""}`,
+  `${inSync} documents in sync: ${counts.created} created, ${counts.updated} updated, ${counts.unchanged} unchanged${prune ? `, ${counts.pruned} pruned` : ""}${warnings > 0 ? `, ${plural(warnings, "warning")}` : ""}${errors > 0 ? `, ${plural(errors, "error")}` : ""}`,
 );
+if (errors > 0) process.exit(1);

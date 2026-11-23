@@ -6,7 +6,7 @@
 
 ## The sync script
 
-Run it from the repository root: each document's path in Opem is its path from there (`docs/billing/refunds.md`), the path the editor sync and the Knowledge page use. It prints each created or updated document with the title Opem stored; pass `--prune` only on the main branch, on Professional or Enterprise.
+Run it from the repository root: each document's path in Opem is its path from there (`docs/billing/refunds.md`), the path the editor sync and the Knowledge page use. It prints each created or updated document with the title Opem stored, then every parse issue as `<path>:<line> <level> <message>`, and exits 1 when one is an error, so CI fails on a broken tag; pass `--prune` only on the main branch, on Professional or Enterprise.
 
 ```ts file=sync-docs.ts
 import { readdir, readFile, realpath } from "node:fs/promises";
@@ -51,8 +51,23 @@ for (const { status, path, title } of results) {
     console.log(`${status} ${path}: "${title}"`);
   }
 }
+// Every parse issue, such as a tag naming a role that is
+// not on the project's list; an error fails the build.
+let errors = 0;
+for (const { path, issues } of results) {
+  for (const { line, level, message } of issues) {
+    const where = line === null ? path : `${path}:${line}`;
+    if (level === "warning") {
+      console.log(`${where} ${level} ${message}`);
+    } else {
+      errors += 1;
+      console.error(`${where} ${level} ${message}`);
+    }
+  }
+}
 const kept = results.filter((r) => r.status !== "pruned");
 console.log(`${kept.length} documents in sync`);
+if (errors > 0) process.exitCode = 1;
 ```
 
 ## The management client

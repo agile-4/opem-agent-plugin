@@ -46,6 +46,8 @@ It lists the roles your app sends, with how many documents and sections each one
 
 A role used in a tag but missing from the list is marked "Not on the list". That usually means a misspelt tag: if your app never sends that role, nobody can read what the tag covers. The list never changes a tag, and a tag naming an unlisted role still works.
 
+On Professional and Enterprise, your own server or CI can keep the list too, with the project's secret key: `GET /api/v1/manage/knowledge/roles` reads it, and `PUT` to the same address with `{ "roles": ["billing", "admin"] }` replaces it. Send the whole list each time, since a role you leave out comes off the list. A coding agent connected to Opem does the same with its `list_roles` and `set_roles` tools.
+
 Owners and admins can change the list and the tags. Agents can see them, and can edit a tagged document as long as they leave its tags as they are.
 
 ## What do people without the role see?

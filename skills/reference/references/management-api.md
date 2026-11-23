@@ -186,6 +186,60 @@ Response 403, `plan_limit_reached`: `plan_limit_reached`: The plan does not allo
 
 Response 429, `rate_limited`: `rate_limited`: Too many requests; try again shortly
 
+### GET /api/v1/manage/knowledge/roles
+
+The project's list of roles, and the tags that use them
+
+Listed roles in their saved order, then roles an access tag uses that the list does not name (listed: false, the roles a sync warns about with access-unlisted-role), with how many documents and sections name each, and publicDocuments, how many documents an asker with no roles can reach.
+
+Response 200: The roles
+
+| Field | Type | Required | Description | Rules |
+|---|---|---|---|---|
+| `roles` | array of object | yes |  |  |
+| `roles[].name` | string | yes |  | matches ^[a-z0-9][a-z0-9_-]{0,39}$ |
+| `roles[].listed` | boolean | yes |  |  |
+| `roles[].documents` | integer | yes |  | at least 0 |
+| `roles[].sections` | integer | yes |  | at least 0 |
+| `publicDocuments` | integer | yes |  | at least 0 |
+
+Response 401, `unauthenticated`: `unauthenticated`: No valid credential for this surface
+
+Response 403, `plan_limit_reached`: `plan_limit_reached`: The plan does not allow this, or a limit is reached
+
+Response 429, `rate_limited`: `rate_limited`: Too many requests; try again shortly
+
+### PUT /api/v1/manage/knowledge/roles
+
+Replace the project's list of roles
+
+Replaces the whole list, so read it first and send the roles to keep with the ones to add. The list only names the roles the app sends with an identity; no document's or section's tags change. Lower case letters, digits, _ and -, at most 40 characters; at most 50 roles, each once.
+
+Body:
+
+| Field | Type | Required | Description | Rules |
+|---|---|---|---|---|
+| `roles` | array of string | yes |  | at most 50 items |
+
+Response 200: The saved roles
+
+| Field | Type | Required | Description | Rules |
+|---|---|---|---|---|
+| `roles` | array of object | yes |  |  |
+| `roles[].name` | string | yes |  | matches ^[a-z0-9][a-z0-9_-]{0,39}$ |
+| `roles[].listed` | boolean | yes |  |  |
+| `roles[].documents` | integer | yes |  | at least 0 |
+| `roles[].sections` | integer | yes |  | at least 0 |
+| `publicDocuments` | integer | yes |  | at least 0 |
+
+Response 401, `unauthenticated`: `unauthenticated`: No valid credential for this surface
+
+Response 403, `plan_limit_reached`: `plan_limit_reached`: The plan does not allow this, or a limit is reached
+
+Response 422, `validation_failed`: `validation_failed`: The request does not match the contract
+
+Response 429, `rate_limited`: `rate_limited`: Too many requests; try again shortly
+
 ## Requests
 
 ### GET /api/v1/manage/requests

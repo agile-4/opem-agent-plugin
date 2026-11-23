@@ -29,6 +29,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
 - Or wrap `{children}` in `OpemProvider` from `@opem/react` in a client component; the provider adds the script tag itself, so do not add both.
 - `data-project` can read `process.env.NEXT_PUBLIC_OPEM_KEY` instead; the key is public, so a `NEXT_PUBLIC_` variable is fine.
+- Where that variable is unset (every deployment until it is added there, such as each Vercel preview environment), the tag renders `data-project=""` and the widget logs `unauthenticated` on every page, so render it only when the key is there: `{process.env.NEXT_PUBLIC_OPEM_KEY ? <Script … data-project={process.env.NEXT_PUBLIC_OPEM_KEY} … /> : null}`.
+- `NEXT_PUBLIC_` values are inlined at build time, so set the variable in each environment before its build; adding it afterwards needs a new build.
 
 Signing identities on the server: the Node.js sample in the `identify` skill's signing reference (`apps/web/snippets/identify-server.ts`).
 
@@ -51,6 +53,9 @@ export default function App({ Component, pageProps }: AppProps) {
 ```
 
 - Or wrap `<Component {...pageProps} />` in `OpemProvider` from `@opem/react`; the provider adds the script tag itself, so do not add both.
+- `data-project` can read `process.env.NEXT_PUBLIC_OPEM_KEY` instead; the key is public, so a `NEXT_PUBLIC_` variable is fine.
+- Where that variable is unset (every deployment until it is added there, such as each Vercel preview environment), the tag renders `data-project=""` and the widget logs `unauthenticated` on every page, so render it only when the key is there: `{process.env.NEXT_PUBLIC_OPEM_KEY ? <Script … data-project={process.env.NEXT_PUBLIC_OPEM_KEY} … /> : null}`.
+- `NEXT_PUBLIC_` values are inlined at build time, so set the variable in each environment before its build; adding it afterwards needs a new build.
 
 Signing identities on the server: the Node.js sample in the `identify` skill's signing reference (`apps/web/snippets/identify-server.ts`).
 

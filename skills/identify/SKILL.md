@@ -1,6 +1,6 @@
 ---
 name: identify
-description: "Use when the developer wants Opem to know who the signed-in user is: Opem.identify and Opem.reset, unverified people in the inbox, why the widget shows an unsigned person only the requests from the same browser, HMAC signing, the verification secret (vs_), the Require signed identities and Trust unsigned roles switches, roles and signedAt, the errors identity_required, identity_signature_required or identity_signature_invalid, or a signing sample in Node.js, Python, Ruby, PHP, Go, C# or Java."
+description: "Use when the developer wants Opem to know who the signed-in user is: Opem.identify and Opem.reset, unverified people in the inbox, why the widget shows an unsigned person only the requests from the same browser, HMAC signing, the verification secret (vs_), the Require signed identities and Trust unsigned roles switches, roles and signedAt, the errors identity_required, identity_signature_required or identity_signature_invalid, or a signing sample in Node.js (with @opem/node or node:crypto), Python, Ruby, PHP, Go, C# or Java."
 ---
 
 # Tell the widget who the person is
@@ -29,28 +29,39 @@ An unsigned id can be forged: anyone who knows a person's id can send a request 
 - **What is signed:** HMAC-SHA256 over the id, a newline and the email in lower case (nothing after the newline without an email). Lowercase hex. [canonical-string.md](references/canonical-string.md) has the exact string and worked examples.
 - **A signature that is sent must be right,** whatever the switch says: a wrong one is refused with `identity_signature_invalid`.
 
-1. **The verification secret:** `create_key` for a verification secret, which needs the connection's `keys` permission (without it the tool answers `forbidden`). The value is in the result once: write it to the server's git-ignored environment file as `OPEM_VERIFICATION_SECRET` in the same step and never echo it.
-2. **Server:** add a signing function with `signIdentity` from `@opem/node`, or the sample for the server's language in [signing.md](references/signing.md). Read the secret from the environment. Return `signature` to the page, for example as data rendered into the HTML or from an endpoint only signed-in users can call.
-3. **Browser:** pass it on: `Opem.identify({ id, email, name, signature })`. Those people are verified in the inbox from their next call.
-4. **Switch it on:** once every signed-in page sends a signature, `set_identity_verification` with `required: true` turns on "Require signed identities", on any plan. From then on an unsigned identity is refused with `identity_signature_required`, so turn it on only after the signing is live. [verification-toggle.md](references/verification-toggle.md) has what each setting does.
-5. **Prove the signing code** with the known-answer vectors before blaming the secret:
+1. **The verification secret.** Before the first `create_key` for it, offer the choice once, unless the developer has already answered it in this conversation: the connection creates the secret and the agent sees its value once (it writes it to the git-ignored environment file and never echoes it, but the value stays in the session transcript), or the developer creates it on the project's Configuration page, Identity tab, and pastes it into the environment file themselves, so no agent sees it. When the connection makes it: `create_key` for a verification secret, which needs the connection's `keys` permission (without it the tool answers `forbidden`). The value is in the result once: write it to the server's git-ignored environment file as `OPEM_VERIFICATION_SECRET` in the same step and never echo it.
+2. **Server:** add a signing function with `signIdentity` from `@opem/node`, or the `node:crypto` sample when the app has no other use for the package, or the sample for the server's language; all are in [signing.md](references/signing.md). Read the secret from the environment. Return `signature` to the page, for example as data rendered into the HTML or from an endpoint only signed-in users can call.
+3. **Browser:** pass it on: `Opem.identify({ id, email, name, signature })`. Those people are verified in the inbox from their next call. In the browser's network tab the identity is request headers on `PUT /api/v1/widget/me` and every identified call after it (`X-Opem-User`, `X-Opem-Email`, `X-Opem-Roles`, `X-Opem-Signed-At`, `X-Opem-Signature`). The widget also sends `X-Opem-Device` with every identified call, signed or not, so that a site that stops signing keeps each person's history on the browsers they used; with a valid signature the server does not need it, and the person sees all their requests on every device. Seeing it beside `X-Opem-Signature` does not mean the signature was ignored.
+4. **Switch it on once every deployment signs.** The secret is an environment variable per environment (local, preview or QA, production), and a build without `OPEM_VERIFICATION_SECRET` identifies everyone unsigned, which the switch refuses with `identity_signature_required`: people on that deployment fall back to anonymous visitors, and with anonymous Ask off nobody there can ask. So set the variable in each environment first, deploy each one, and only then `set_identity_verification` with `required: true` turns on "Require signed identities", on any plan. [verification-toggle.md](references/verification-toggle.md) has what each setting does.
+5. **Prove the signing code** with the known-answer vectors before blaming the secret. `--vectors` proves the script against the vectors, not the developer's code. The developer's own helper is proven by calling it with the vectors' secret (`secret` in [identity-vectors.json](references/identity-vectors.json), `vs_test_secret`) and a vector's id, email, roles and `signedAt`, and comparing what it returns with that vector's `signature`. For the `node:crypto` sample saved as `lib/opem.ts`, this prints `c92adf4e3c1f372d4dfdf0d83c7cb1ed8d70a3a99f622a7dcc9304f89218e74c`, the first vector's signature:
+
+   ```sh
+   OPEM_VERIFICATION_SECRET=vs_test_secret npx tsx -e '
+     import { opemSignature } from "./lib/opem.ts";
+     console.log(opemSignature("user-1", "Jane@Example.COM", ["owner", "billing"], 1793318400));'
+   ```
+
+   The script's three forms:
 
    ```sh
    node scripts/check-signature.mjs --vectors
    OPEM_VERIFICATION_SECRET=vs_test_secret node scripts/check-signature.mjs user-1 Jane@Example.COM owner,billing 1793318400
+   OPEM_VERIFICATION_SECRET=vs_test_secret node scripts/check-signature.mjs user-1 Jane@Example.COM owner,billing 1793318400 --expect <signature from the server>
    ```
 
-   (In Claude Code the script is at `${CLAUDE_SKILL_DIR}/scripts/check-signature.mjs`.) The second form prints the canonical string and the signature for any inputs, so the developer can compare their server's output line by line. It reads the secret from the environment, never from the command line; with the real secret, export it in the developer's shell or run the script from the server's environment rather than typing it into a command.
+   (In Claude Code the script is at `${CLAUDE_SKILL_DIR}/scripts/check-signature.mjs`.) The second form prints the canonical string and the signature for any inputs, so the developer can compare their server's output line by line. The third takes the signature the developer's server produced for the same inputs and prints `match`, or names the usual mistake that explains the difference (the email not lower-cased, the roles not sorted, roles without the `signedAt` line or `signedAt` in milliseconds, a trailing newline, no newline after the id, the id alone, base64 or upper-case hex), or says no known mistake matches, which leaves a different secret (rotated, or another project's or environment's) or an id or email that differ from what the page sends. A signature is not a secret, so it may go on the command line; the script reads the secret from the environment, never from the command line. With the real secret, export it in the developer's shell or run the script from the server's environment rather than typing it into a command.
 
 ## Without the connection
 
-When the MCP server cannot be connected, the project's Configuration page, Identity tab, in the dashboard holds the "Require signed identities" switch (every plan, off by default for a new project) and the verification secret (`vs_`, shown once, with Rotate). Step 1 needs neither. For step 2 the developer creates the secret there and copies it into the server's environment file themselves, never into the chat, and turns the switch on there once the signing is live. The rest is the same.
+When the MCP server cannot be connected, the project's Configuration page, Identity tab, in the dashboard holds the "Require signed identities" switch (every plan, off by default for a new project) and the verification secret (`vs_`, shown once, with Rotate). Step 1 needs neither. For step 2 the developer creates the secret there and copies it into the server's environment file themselves, never into the chat, and turns the switch on there once every deployment has the secret and signs. The rest is the same.
 
 ## Roles
 
 **Roles are a Professional and Enterprise feature.** Before suggesting roles at all, or writing any roles code, read `get_plan`'s `accessByRole`, true on Professional and Enterprise (without the connection, the plan on the dashboard's Billing page). On Free and Basic the page may send roles, but they open no document, signed or not: signed roles are kept on the person for staff to see, unsigned roles are dropped before anything is stored, and the browser console says once `[Opem] roles were ignored: roles come with the Professional and Enterprise plans; the project's plan does not include them.` The "Trust unsigned roles" switch is not offered there (the Identity tab reads "Roles sent with an identity count on Professional and Enterprise."), and `set_identity_verification` with `trustUnsignedRoles: true` answers `403` `plan_limit_reached`. On those plans, say that roles come with Professional and Enterprise, and stop.
 
 On Professional and Enterprise, roles decide which of the developer's documents the assistant may read for the person (the `knowledge-sync` skill tags them), and staff see them on the person's card in the inbox. There are two ways to send them.
+
+**Put the roles the app sends on the project's list.** The project keeps a list of the roles its app sends (the Knowledge page's Roles tab), and a document or section tagged with a role that is not on it syncs with an `access-unlisted-role` warning. When the app sends roles, read `list_roles` and call `set_roles` with the whole list each time: the roles to keep plus the ones the app sends, since it replaces the list. It needs the connection's `configure` permission, an owner or admin, and Professional or Enterprise (else `plan_limit_reached`); role names are lower-case letters, digits, `_` and `-`, at most 40 characters, at most 50 on the list. The list only names roles: no document's or section's tags change. Without the connection, the developer adds them on the Knowledge page's Roles tab, or a server or CI script keeps the list with the project's secret key: `GET` then `PUT /api/v1/manage/knowledge/roles` with `{ "roles": [...] }`, the whole list each time (Professional and Enterprise).
 
 **Signed (the default, and the safe one).**
 
@@ -66,12 +77,12 @@ On Professional and Enterprise, roles decide which of the developer's documents 
 
 ## Common mistakes
 
-Signing in the browser; lower-casing the email on one side only; sorting roles on one side only; signing `roles` without `signedAt` (the console says `signedAt is needed with a signature when roles are sent`); a server clock more than five minutes fast; a rotated secret still in an old environment; switching "Require signed identities" on before every page sends a signature; sending unsigned roles and expecting them to count while "Trust unsigned roles" is off; writing roles code on Free or Basic, where no role opens a document.
+Signing in the browser; lower-casing the email on one side only; sorting roles on one side only; signing `roles` without `signedAt` (the console says `signedAt is needed with a signature when roles are sent`); a server clock more than five minutes fast; a rotated secret still in an old environment; switching "Require signed identities" on before every deployment (local, preview or QA, production) has `OPEM_VERIFICATION_SECRET` set and signs, so a build without it identifies everyone unsigned and is refused; sending unsigned roles and expecting them to count while "Trust unsigned roles" is off; writing roles code on Free or Basic, where no role opens a document.
 
 ## References
 
-- [signing.md](references/signing.md): passing the identity from the browser, and signing it in Node.js, Python, Ruby, PHP, Go, C# and Java
+- [signing.md](references/signing.md): passing the identity from the browser, and signing it in Node.js (with `@opem/node`, or `node:crypto` and no package), Python, Ruby, PHP, Go, C# and Java
 - [canonical-string.md](references/canonical-string.md): the exact string that is signed, with worked examples
 - [verification-toggle.md](references/verification-toggle.md): the "Require signed identities" and "Trust unsigned roles" switches, off and on
-- [errors.md](references/errors.md): the three `identity_*` error codes and their causes
+- [errors.md](references/errors.md): the three `identity_*` error codes and their causes, and the identity headers in the browser's network tab
 - [identity-vectors.json](references/identity-vectors.json): known-answer test vectors for the signature
