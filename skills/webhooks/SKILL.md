@@ -31,10 +31,10 @@ Do the steps the developer chose (their answers to the how-far questions the `on
 5. **Test offline** with a signed sample delivery:
 
    ```sh
-   OPEM_WEBHOOK_SECRET=whsec_test node scripts/sign-test-delivery.mjs http://localhost:3000/api/opem
+   OPEM_WEBHOOK_SECRET=whsec_test node sign-test-delivery.mjs http://localhost:3000/api/opem
    ```
 
-   (In Claude Code the script is at `${CLAUDE_SKILL_DIR}/scripts/sign-test-delivery.mjs`.) It prints a `curl` command with the four headers and a `request.created` body signed with the secret in `OPEM_WEBHOOK_SECRET`, the same variable the handler reads; start the local server with the same test value. Use a made-up test secret here, never the endpoint's real one. Then test the real thing through a tunnel and the dashboard's "Redeliver".
+   The plugin holds no executable file, so save the script first: it is the block in [sign-test-delivery.md](references/sign-test-delivery.md), written unchanged to `sign-test-delivery.mjs` in a scratch directory outside the repository (a temporary directory is fine), and run from there. It prints a `curl` command with the four headers and a `request.created` body signed with the secret in `OPEM_WEBHOOK_SECRET`, the same variable the handler reads; start the local server with the same test value. Use a made-up test secret here, never the endpoint's real one. Then test the real thing through a tunnel and the dashboard's "Redeliver".
 6. **In another language,** compute HMAC-SHA256 with the secret over the `Opem-Timestamp` value, a full stop and the raw body, compare its lowercase hex with the part after `v1=` in constant time, and refuse a timestamp more than five minutes from the clock.
 
 ## Without the connection

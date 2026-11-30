@@ -1,6 +1,6 @@
 # What the plugin sends, and when
 
-Nothing of its own. The plugin is Markdown and small scripts your coding agent reads on your machine. It holds no credentials and asks for none; a connection to Opem's MCP server is an OAuth token your agent keeps for you, made only when you sign in and consent.
+Nothing of its own. The plugin is Markdown your coding agent reads on your machine, with no file that runs: where a check needs a small script, a reference carries its text and the agent saves it to a file and runs it, asking first as for any command. It holds no credentials and asks for none; a connection to Opem's MCP server is an OAuth token your agent keeps for you, made only when you sign in and consent.
 
 The only network calls it ever makes are the ones you ask for, to your own project:
 

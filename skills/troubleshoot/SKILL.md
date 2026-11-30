@@ -23,10 +23,10 @@ Do the steps the developer chose (their answers to the how-far questions the `on
 4. **Run the diagnosis** for the page's origin and the key, optionally with the page's URL to check its Content-Security-Policy header, and the base url:
 
    ```sh
-   bash scripts/diagnose.sh http://localhost:3001 pk_… https://app.example.com/ https://support.opem.app
+   bash diagnose.sh http://localhost:3001 pk_… https://app.example.com/ https://support.opem.app
    ```
 
-   (In Claude Code the script is at `${CLAUDE_SKILL_DIR}/scripts/diagnose.sh`.) The fourth argument, the base url, is `scriptOrigin` from `get_install_snippet`, or the scheme and host in the `src` of the snippet the developer pasted. The examples say `https://support.opem.app`; use the host in your snippet when it differs. Pass `""` as the page url to check `/config` alone. It calls `/config` as the widget does, without counting as a page load, and lists which of the five policy sources the page's header is missing. "Protected by Vercel Authentication" means that deployment is walled off: nothing loads there from any origin and the key cannot be checked.
+   The plugin holds no executable file, so save the two scripts first: they are the blocks in [diagnose.md](references/diagnose.md), written unchanged to `diagnose.sh` and `verify-config.sh` in the same scratch directory outside the repository (a temporary directory is fine), and run from there. The fourth argument, the base url, is `scriptOrigin` from `get_install_snippet`, or the scheme and host in the `src` of the snippet the developer pasted. The examples say `https://support.opem.app`; use the host in your snippet when it differs. Pass `""` as the page url to check `/config` alone. It calls `/config` as the widget does, without counting as a page load, and lists which of the five policy sources the page's header is missing. "Protected by Vercel Authentication" means that deployment is walled off: nothing loads there from any origin and the key cannot be checked.
 
 ## Without the connection
 

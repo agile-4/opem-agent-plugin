@@ -44,12 +44,12 @@ An unsigned id can be forged: anyone who knows a person's id can send a request 
    The script's three forms:
 
    ```sh
-   node scripts/check-signature.mjs --vectors
-   OPEM_VERIFICATION_SECRET=vs_test_secret node scripts/check-signature.mjs user-1 Jane@Example.COM owner,billing 1793318400
-   OPEM_VERIFICATION_SECRET=vs_test_secret node scripts/check-signature.mjs user-1 Jane@Example.COM owner,billing 1793318400 --expect <signature from the server>
+   node check-signature.mjs --vectors <path to identity-vectors.json>
+   OPEM_VERIFICATION_SECRET=vs_test_secret node check-signature.mjs user-1 Jane@Example.COM owner,billing 1793318400
+   OPEM_VERIFICATION_SECRET=vs_test_secret node check-signature.mjs user-1 Jane@Example.COM owner,billing 1793318400 --expect <signature from the server>
    ```
 
-   (In Claude Code the script is at `${CLAUDE_SKILL_DIR}/scripts/check-signature.mjs`.) The second form prints the canonical string and the signature for any inputs, so the developer can compare their server's output line by line. The third takes the signature the developer's server produced for the same inputs and prints `match`, or names the usual mistake that explains the difference (the email not lower-cased, the roles not sorted, roles without the `signedAt` line or `signedAt` in milliseconds, a trailing newline, no newline after the id, the id alone, base64 or upper-case hex), or says no known mistake matches, which leaves a different secret (rotated, or another project's or environment's) or an id or email that differ from what the page sends. A signature is not a secret, so it may go on the command line; the script reads the secret from the environment, never from the command line. With the real secret, export it in the developer's shell or run the script from the server's environment rather than typing it into a command.
+   The plugin holds no executable file, so save the script first: it is the block in [check-signature.md](references/check-signature.md), written unchanged to `check-signature.mjs` in a scratch directory outside the repository (a temporary directory is fine), and run from there. The first form takes the path of the vectors file, `references/identity-vectors.json` in this skill (in Claude Code, `${CLAUDE_SKILL_DIR}/references/identity-vectors.json`). The second form prints the canonical string and the signature for any inputs, so the developer can compare their server's output line by line. The third takes the signature the developer's server produced for the same inputs and prints `match`, or names the usual mistake that explains the difference (the email not lower-cased, the roles not sorted, roles without the `signedAt` line or `signedAt` in milliseconds, a trailing newline, no newline after the id, the id alone, base64 or upper-case hex), or says no known mistake matches, which leaves a different secret (rotated, or another project's or environment's) or an id or email that differ from what the page sends. A signature is not a secret, so it may go on the command line; the script reads the secret from the environment, never from the command line. With the real secret, export it in the developer's shell or run the script from the server's environment rather than typing it into a command.
 
 ## Without the connection
 
