@@ -84,7 +84,7 @@ The plugin declares Opem's MCP server, `https://support.opem.app/api/v1/mcp`. Co
 
 ## What it sends
 
-Nothing of its own. The plugin is instructions and small scripts that run on your machine. It holds no credentials: a connection to Opem's MCP server is an OAuth token your agent keeps, and the tool calls you ask for are the only network calls it makes to your own Opem project (plus the install check against `https://support.opem.app/api/v1/widget/config`). A key or secret a tool returns is shown once; write it to your own environment file, and never paste a secret key or verification secret into a chat.
+Nothing of its own. The plugin is instructions your agent reads on your machine, with no file that runs: where a check needs a small script, the instructions carry its text and the agent saves and runs it, asking first. It holds no credentials: a connection to Opem's MCP server is an OAuth token your agent keeps, and the tool calls you ask for are the only network calls it makes to your own Opem project (plus the install check against `https://support.opem.app/api/v1/widget/config`). A key or secret a tool returns is shown once; write it to your own environment file, and never paste a secret key or verification secret into a chat.
 
 ## Without an agent
 
@@ -92,7 +92,7 @@ Everything the plugin does is documented for doing by hand: [Set up by hand](htt
 
 ## What is in this repository
 
-One folder for the three clients: `skills/` holds the eight skills with their references and scripts, and `evals/` the cases that check the skills fire and answer correctly. `.claude-plugin/plugin.json` and `.mcp.json` are the manifests Claude Code reads; `plugin.json` and `mcp.json` (Agent Plugins 1.0.0) are for Codex and ChatGPT; both marketplace files point at `./`.
+One folder for the three clients: `skills/` holds the eight skills with their references, and `evals/` the cases that check the skills fire and answer correctly. `.claude-plugin/plugin.json` and `.mcp.json` are the manifests Claude Code reads; `plugin.json` and `mcp.json` (Agent Plugins 1.0.0) are for Codex and ChatGPT; both marketplace files point at `./`.
 
 This repository is published from Opem's main repository (`agile-4/opem-agent-plugin` is the mirror), so changes made here directly are overwritten on the next release. Tell us what is wrong or missing at <https://opem.app/contact>.
 

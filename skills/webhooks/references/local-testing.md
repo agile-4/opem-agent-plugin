@@ -2,7 +2,7 @@
 
 ## Offline, with a signed sample
 
-`OPEM_WEBHOOK_SECRET=<a test secret> node scripts/sign-test-delivery.mjs <url>` prints a `curl` command that posts a `request.created` body with `Opem-Signature`, `Opem-Timestamp`, `Opem-Delivery` and `Opem-Event` headers signed with that secret, read from the environment so it never appears in a command. Start the server with the same secret in `OPEM_WEBHOOK_SECRET`, run the command, and the handler should answer `2xx`. Change one character of the body in the command and it should answer `400`.
+`OPEM_WEBHOOK_SECRET=<a test secret> node sign-test-delivery.mjs <url>` (the script in [sign-test-delivery.md](sign-test-delivery.md), saved to a scratch directory) prints a `curl` command that posts a `request.created` body with `Opem-Signature`, `Opem-Timestamp`, `Opem-Delivery` and `Opem-Event` headers signed with that secret, read from the environment so it never appears in a command. Start the server with the same secret in `OPEM_WEBHOOK_SECRET`, run the command, and the handler should answer `2xx`. Change one character of the body in the command and it should answer `400`.
 
 ## Against the real thing
 
