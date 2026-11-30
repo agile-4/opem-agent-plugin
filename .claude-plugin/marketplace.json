@@ -1,8 +1,8 @@
 {
   "name": "opem",
-  "description": "The Opem plugin for coding agents, published by Agile 4 Ltd.",
+  "description": "The Opem plugin for coding agents.",
   "owner": {
-    "name": "Agile 4 Ltd",
+    "name": "Opem",
     "url": "https://opem.app"
   },
   "plugins": [

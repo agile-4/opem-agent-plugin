@@ -1,10 +1,10 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "opem",
-  "version": "0.3.8",
+  "version": "0.3.9",
   "description": "Install, configure and embed the Opem Help widget from your editor: the script tag and npm packages, Content-Security-Policy, allowed origins, identity signing, documentation sync, webhooks and every error code.",
   "author": {
-    "name": "Agile 4 Ltd",
+    "name": "Opem",
     "url": "https://opem.app"
   },
   "homepage": "https://opem.app/docs/agents",
@@ -24,7 +24,7 @@
         "displayName": "Opem",
         "shortDescription": "Add the Opem Help widget",
         "longDescription": "Opem is a Help widget a company adds to its web app with one script tag, and a dashboard where its support staff answer. This plugin teaches your coding agent to install the widget (script tag, @opem/browser, @opem/react), set the Content-Security-Policy and allowed origins, sign identities on your server, sync your Markdoc documentation, verify webhooks, customise the widget from code and explain every error code. It holds no credentials: you copy your keys from the dashboard into your own environment file.",
-        "developerName": "Agile 4 Ltd",
+        "developerName": "Opem",
         "category": "Developer Tools",
         "capabilities": ["Interactive", "Write"],
         "websiteURL": "https://opem.app/docs/agents",
