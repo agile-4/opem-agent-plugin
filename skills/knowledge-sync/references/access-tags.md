@@ -4,7 +4,7 @@
 
 Restricting documents and sections to the roles a signed identity carries, as the help article explains it to staff.
 
-From the help article "Limit answers to some of your users" (`docs/help/knowledge/limit-answers-to-roles.md`, reviewed 2026-11-08). The same text answers in the Ask tab on opem.app.
+From the help article "Limit answers to some of your users" (`docs/help/knowledge/limit-answers-to-roles.md`, reviewed 2026-11-23). The same text answers in the Ask tab on opem.app.
 
 ## Can I give some documents only to some of my users?
 
@@ -22,7 +22,7 @@ Think before switching it on: anyone who has your publishable key, which is in e
 
 ## How do I tag a document?
 
-Add `access` to its front matter with the roles that may read it, for example `access: [billing, admin]`. Anyone with either role gets answers from it; everyone else does not.
+Add `access` to its front matter with the roles that may read it, for example `access: [billing, admin]`. Anyone with either role gets answers from it; everyone else does not. A role name is lower-case letters, digits, `-` and `_`, up to 40 characters, and a document, a section's tag or a person's identity can name up to 20 roles.
 
 The front matter has to open the file: its first `---` goes at the top, with nothing but blank lines above it. If Opem finds an `access` line anywhere else above the first heading, it keeps the whole document out of answers and the Knowledge page names the line, so a misplaced tag never makes a document public.
 
@@ -38,11 +38,11 @@ Put the tag around whole sections. Text inside the tag before its first heading,
 
 ## What happens if I make a mistake in a tag?
 
-The tagged text is kept out of answers rather than shown to the wrong people. A role name that is not lower-case letters, digits, `-` or `_`, an access list that is not a list, a tag left unclosed or a tag inside a list or another tag all remove what they cover. The sync result, the editor and the notice at the top of the Knowledge page say which document and which line.
+The tagged text is kept out of answers rather than shown to the wrong people. A role name that is not lower-case letters, digits, `-` or `_`, a list of more than 20 roles, an access list that is not a list, a tag left unclosed or a tag inside a list or another tag all remove what they cover. The sync result, the editor and the notice at the top of the Knowledge page say which document and which line.
 
 ## What does the Roles tab do?
 
-It lists the roles your app sends, with how many documents and sections each one is used in. Add a role there when your app starts sending it.
+It lists the roles your app sends, with how many documents and sections each one is used in. Add a role there when your app starts sending it. The list holds up to 50 roles, each once.
 
 A role used in a tag but missing from the list is marked "Not on the list". That usually means a misspelt tag: if your app never sends that role, nobody can read what the tag covers. The list never changes a tag, and a tag naming an unlisted role still works.
 

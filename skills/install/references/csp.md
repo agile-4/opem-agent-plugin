@@ -4,7 +4,7 @@
 
 The sources a site's Content-Security-Policy must allow for the widget, and what stops working without each.
 
-From the help article "Allow the widget in your Content-Security-Policy" (`docs/help/widget/allow-the-widget-in-your-content-security-policy.md`, reviewed 2026-10-26). The same text answers in the Ask tab on opem.app.
+From the help article "Allow the widget in your Content-Security-Policy" (`docs/help/widget/allow-the-widget-in-your-content-security-policy.md`, reviewed 2026-11-23). The same text answers in the Ask tab on opem.app.
 
 ## Which sources does the widget need in my Content-Security-Policy?
 
@@ -24,7 +24,7 @@ For example:
 Content-Security-Policy: script-src 'self' https://support.opem.app; connect-src 'self' https://support.opem.app https://vercel.com wss://ws-eu.pusher.com; img-src 'self' blob:
 ```
 
-The widget runs in your page, not in a frame, so `frame-src` needs nothing for it.
+The widget runs in your page, not in a frame, so `frame-src` needs nothing for it. Nor does `style-src`: the widget builds its styles in a way the policy does not block. Only in browsers too old for that (Safari before 16.4, Firefox before 101) does it add a `<style>` element instead, which a `style-src` without `'unsafe-inline'` blocks, so there the widget shows without its styles.
 
 ## What stops working if a source is missing?
 

@@ -4,7 +4,7 @@
 
 What the widget sends about the page with a question or a request, what is blanked, and how `Opem.context({ extra })` values reach your team.
 
-From the help article "What the widget sends about the page" (`docs/help/widget/what-the-widget-sends-about-the-page.md`, reviewed 2026-10-31). The same text answers in the Ask tab on opem.app.
+From the help article "What the widget sends about the page" (`docs/help/widget/what-the-widget-sends-about-the-page.md`, reviewed 2026-11-23). The same text answers in the Ask tab on opem.app.
 
 ## What does the widget send about the page?
 
@@ -12,7 +12,8 @@ With each request and each question to the assistant, the widget sends where the
 
 - the page's address and title;
 - the browser: its user agent, language, time zone, window and screen size, and pixel ratio;
-- the extra values your app passes to `Opem.context()`, but only those whose names are on your project's list.
+- the extra values your app passes to `Opem.context()`, but only those whose names are on your project's list;
+- the language the widget is shown in, among those your project has switched on.
 
 Nothing is sent until a request or a question is. Recent errors and recent pages are not collected yet, whatever the switches on the Context tab say.
 
@@ -32,7 +33,7 @@ On the project's Widget page, open the Context tab and add the parameter names t
 
 ## How do I send values of my own?
 
-Call `Opem.context()` with `extra`, for example `Opem.context({ extra: { plan: "pro", workspace: "acme" } })`, and add each name to the list on the Context tab. Only names on that list are sent; any other is dropped without an error.
+Call `Opem.context()` with `extra`, for example `Opem.context({ extra: { plan: "pro", workspace: "acme" } })`, and add each name to the list on the Context tab. Only names on that list are sent; any other is dropped without an error. Each call replaces the last one whole, so pass `page` and `title` in the same call when you set them ([Open requests from your code](open-requests-from-your-code.md)).
 
 - Up to 20 names, each starting with a letter and made of letters, digits, `_`, `.` and `-`.
 - Values may be text (up to 200 characters), numbers, true or false, or empty. Objects and lists are dropped.
@@ -41,9 +42,11 @@ Call `Opem.context()` with `extra`, for example `Opem.context({ extra: { plan: "
 
 Anything in the page title or your extra values that looks like a credential becomes `[redacted]`. That includes bearer tokens, password and token values, JSON web tokens, API keys from common providers, card numbers and long random strings. Publishable keys (`pk_…`) and email addresses are not masked.
 
+The page title is also cut to 200 characters; `Opem.context()` refuses a `title` over 500.
+
 ## Can my users see what is sent?
 
-Yes. In the New request tab, "What we send with it", under the message, lists what goes with the request, as cleaned above.
+Yes. In the New request tab, "What we send with it", under the message, lists what goes with the request, as cleaned above, apart from the widget's language.
 
 ## Does Opem trust what the browser sends?
 

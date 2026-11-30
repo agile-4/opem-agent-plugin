@@ -2,7 +2,7 @@
 
 # Error codes
 
-Every API error is JSON in one shape: `{ "error": { "code", "message", "requestId", "issues"? } }`. Match on `code`; `message` is for people and may change; `requestId` is also the `X-Request-Id` header, and support can find the call by it.
+Every API error is JSON in one shape: `{ "error": { "code", "message", "requestId", "issues"?, "reason"?, "params"? } }`. Match on `code`, and ignore fields you do not know; `message` is for people and may change; `requestId` is also the `X-Request-Id` header, and support can find the call by it.
 
 | Code | Status |
 |---|---|
@@ -23,7 +23,7 @@ Every API error is JSON in one shape: `{ "error": { "code", "message", "requestI
 | `unavailable` | 503 |
 | `assistant_not_set_up` | 503 |
 
-From the help article "API limits and errors" (`docs/help/developer/limits-and-errors.md`, reviewed 2026-11-08). The same text answers in the Ask tab on opem.app.
+From the help article "API limits and errors" (`docs/help/developer/limits-and-errors.md`, reviewed 2026-11-23). The same text answers in the Ask tab on opem.app.
 
 ## What happens when I call the API too often?
 
@@ -33,7 +33,7 @@ Opem refuses the call with status `429` and the error code `rate_limited`, and t
 
 ## What are the management API's limits?
 
-Each secret key may make 120 calls a minute. Opem counts calls in one-minute windows, so a call over the limit gets `Retry-After: 60`. On every plan a secret key may sync knowledge documents (`PUT /api/v1/manage/knowledge/documents`, without prune). The rest of the management API, and prune, comes with the Professional and Enterprise plans; on Free and Basic those calls are refused with `403` and `plan_limit_reached`.
+A project's secret keys share 120 calls a minute: Opem counts management API calls by project, not by key, so a second key does not raise the limit. Opem counts calls in one-minute windows, so a call over the limit gets `Retry-After: 60`. On every plan a secret key may sync knowledge documents (`PUT /api/v1/manage/knowledge/documents`, without prune). The rest of the management API, and prune, comes with the Professional and Enterprise plans; on Free and Basic those calls are refused with `403` and `plan_limit_reached`.
 
 To stay under the limit, send documents in batches rather than one call per document (`syncDocuments()` batches them for you), and do not poll: [webhooks](receive-webhooks.md) tell your server when something happens.
 
@@ -48,6 +48,32 @@ Calls the widget makes from your users' browsers, including requests you open fr
 A call over any of them gets `429` with `Retry-After: 60`, and the widget shows its usual failure message, such as "Your request was not sent. Try again.", so the person can send it again a moment later. The address is counted first, so one busy address cannot use up the project's allowance for everyone else.
 
 The Ask tab also has a daily limit on answers for each person. When they reach it, the refusal's `Retry-After` runs until midnight UTC, and the widget suggests sending a request or trying again tomorrow ([What your users see in the Ask tab](../assistant/what-your-users-see-in-ask.md)).
+
+## Which plan limits can a call reach?
+
+These are the limits you can meet through the management API, the widget or a connected agent:
+
+| Limit | Free | Basic | Professional | Enterprise |
+|---|---|---|---|---|
+| Documents, counted across the organisation | 20 | 100 | 500 | Agreed with you |
+| Requests a month, counted across the organisation | 100 | 1,000 | 10,000 | Agreed with you |
+| Projects | 1 | 2 | 5 | Agreed with you |
+| The whole management API, and webhooks | No | No | Yes | Yes |
+| Allowed origins in a project | 20 | 20 | 20 | 20 |
+| Webhook endpoints in a project | None | None | 10 | 10 |
+
+What each answers when it is reached:
+
+- **Documents:** a sync or a new document that would go past the limit is refused with `403` and `plan_limit_reached`, and the message gives the count it would reach. Documents you already have can still be updated.
+- **Requests:** a new request is refused with `403` and `plan_limit_reached`, and the widget tells the person "Requests are paused for this month. Try again later."
+- **Projects:** creating one more is refused with `403` and `plan_limit_reached`. After a downgrade, a project beyond the count is paused: every call from its widget, `/config` included, answers `403` and `plan_limit_reached`, and the widget does not show.
+- **The management API:** on Free and Basic, every call except a knowledge sync without prune is refused with `403` and `plan_limit_reached`, and so is adding or changing a webhook endpoint.
+- **Allowed origins:** a 21st is refused with `422` and `validation_failed`.
+- **Webhook endpoints:** an 11th is refused with `409` and `conflict`; delete one first.
+
+A connected agent gets the same code in its tool's result, without an HTTP status.
+
+Apart from the monthly requests, the refusal's `message` says which rule was reached. The [pricing page](https://opem.app/pricing) has everything else each plan includes.
 
 ## What does an error look like?
 
@@ -68,6 +94,9 @@ Every error is JSON in the same shape, whatever the endpoint:
 - `message` is English for you and your logs. It can change, so do not match on it.
 - `requestId` is also sent as the `X-Request-Id` header on every response. Include it when you contact support, so we can find the call.
 - `issues` appears only with `validation_failed`, with one entry for each field that broke the rules and the path to it.
+- `reason` and `params` appear with some refusals, not all. `reason` says which case of the code this is, as a dotted key such as `plan_limit_reached.documents_used` or `conflict.slug_taken`, and `params` holds the values its sentence names, such as `{ "used": 20, "limit": 20 }`. Opem's dashboard uses them to show the error in your language. A plan refusal from the management API, a refused sync included, carries neither: its `message` names the rule.
+
+Read the fields you need and ignore any you do not know, rather than refusing the response: `reason` and `params` were added to this shape after it was first published.
 
 `syncDocuments()` in `@opem/node` turns a refused call into a `SyncError` with `status`, `code`, `requestId` and, for a `4xx`, `detail`, the `message` Opem wrote for you; its own message puts them on one line. A `5xx` keeps to the status, the code and the request id (`@opem/node` 0.1.1 or later).
 
